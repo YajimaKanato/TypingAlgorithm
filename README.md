@@ -75,6 +75,24 @@ var session = new JapaneseTypingSession(pattern, dictionary);
 
 架空言語版では `CustomLanguage.CreateDictionary()`、`CustomLanguage.Separator`、`CustomLanguage.Session` を使います。
 
+## Unity プロジェクトから使う
+
+Unity 6 を想定しています。Unity は .NET Standard 2.1 向けのマネージド DLL を読み込めます。現行のプロジェクトは `net10.0` 向けなので、Unity には下記のソース取り込み、または .NET Standard 2.1 向けにビルドし直した DLL を使います。[Unity マニュアルの .NET プロファイル](https://docs.unity3d.com/ja/current/Manual/dotnet-profile-support.html)
+
+### ソースを取り込む
+
+1. Unity の `Assets/TypingAlgorithm/` に、`TypingAlgorithm.Core/` の C# ソースを置きます。日本語版を使うなら `TypingAlgorithm.Japanese/`、架空言語版なら `TypingAlgorithm.Custom/` の C# ソースも追加します。取り込む対象はライブラリの `.cs` ファイルです。
+2. 取り込んだ `TypingPattern.cs` の `ArgumentNullException.ThrowIfNull(destinationSeparator);` を、.NET Standard 2.1 で使える次のチェックに置き換えます。
+
+   ```csharp
+   if (destinationSeparator == null)
+       throw new ArgumentNullException(nameof(destinationSeparator));
+   ```
+
+3. 出題時に Unity 側のコンポーネントから `TypingPattern` と `TypingSession` を作ります。文字入力イベントで英数字キーを受け取り、1文字ずつ `session.Input(key)` に渡します。画面のヒントには `pattern.Hint` を使い、`TypingResult.Completed` が返ったら次の問題に進みます。
+
+DLL で管理する場合は、上記の互換性対応を行い、Core と使用する言語ライブラリをそろえて `netstandard2.1` 向けにビルドします。出力された `TypingAlgorithm.Core.dll` と、必要な `TypingAlgorithm.Japanese.dll` または `TypingAlgorithm.Custom.dll` を、Unity プロジェクトの `Assets/Plugins/` に配置します。
+
 ## 動かし方
 
 .NET 10 SDK を使い、`TypingAlgorithm.slnx` があるフォルダで実行します。
