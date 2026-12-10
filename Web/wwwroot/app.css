@@ -45,3 +45,11 @@ dd { margin-left: 0; overflow-wrap: anywhere; }
 .trace dl { display: flex; gap: .3rem .85rem; flex-wrap: wrap; margin: .25rem 0 0; }
 kbd { justify-self: start; align-self: start; padding: .15rem .4rem; border: 1px solid #bfc7b6; border-radius: .35rem; }
 .empty { color: #56614e; margin: 0; }
+.split-guide { border-left: 3px solid #8d9d6f; padding: .55rem .8rem; background: #f4f3e8; margin-bottom: 1rem; }
+.split-guide p, .split-result p { margin: 0; }
+.split-guide .primary { background: #34482e; color: white; }
+.split-guide button:disabled { cursor: default; opacity: .5; }
+.split-result { background: #e9efdd; border: 1px solid #a4b590; border-radius: .6rem; padding: .8rem; margin-top: .9rem; }
+.split-comparison { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin: .5rem 0; }
+.split-comparison div { display: grid; gap: .2rem; }
+.split-comparison div span { font-size: .8rem; color: #56614e; }

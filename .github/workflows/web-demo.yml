@@ -1,8 +1,14 @@
-name: Web demo preview
+name: Web demo
 
 on:
   push:
-    branches: [feature/web-demo]
+    branches: [main]
+    paths:
+      - '.github/workflows/web-demo.yml'
+      - 'Web/**'
+      - 'TypingAlgorithm.Core/**'
+      - 'TypingAlgorithm.Custom/**'
+      - 'TypingAlgorithm.Japanese/**'
   workflow_dispatch:
 
 permissions:
@@ -31,7 +37,7 @@ jobs:
           path: publish/wwwroot
 
   deploy:
-    if: github.ref == 'refs/heads/feature/web-demo'
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -41,6 +47,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - name: Deploy preview
+      - name: Deploy Web demo
         id: deploy
         uses: actions/deploy-pages@v4
