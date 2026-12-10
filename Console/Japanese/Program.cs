@@ -4,7 +4,7 @@ internal static class Program
 {
     private static void Main()
     {
-        var dictionary = new ConversionDictionary(JapaneseRomajiMappings.Create());
+        var dictionary = new JapaneseRomajiDictionary();
         ITypingQuestionProvider provider = new SequentialTypingQuestionProvider(new[]
         {
             new TypingQuestion("客", "きゃく"),
