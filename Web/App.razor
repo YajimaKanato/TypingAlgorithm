@@ -48,17 +48,6 @@
                 <h2>@_activeReading</h2>
                 <button type="button" class="reset" @onclick="Reset">入力をリセット</button>
             </div>
-            @if (!_custom && _activeReading == "まっちゃ")
-            {
-                bool waitingForSplit = current == 1 && _pattern.GetSegment(current) == "っちゃ" && _session.PendingInput == "tt";
-                <div class="split-guide">
-                    <p><code>matt</code> までは「っちゃ」が入力待ちです。続けて <kbd>i</kbd> を押すと区切りが変わります。</p>
-                    <div class="examples">
-                        <button type="button" @onclick="PrepareSplitExample">matt まで試す</button>
-                        <button type="button" class="primary" disabled="@(!waitingForSplit)" @onclick="FinishSplitExample">i を入力</button>
-                    </div>
-                </div>
-            }
             <ol class="segments" aria-label="現在の分割">
                 @for (int index = 0; index < _pattern.SegmentCount; index++)
                 {
@@ -69,18 +58,6 @@
                     </li>
                 }
             </ol>
-            @if (_lastSplit is { } split)
-            {
-                <div class="split-result" role="status">
-                    <strong><kbd>@split.Key</kbd> で再分割</strong>
-                    <div class="split-comparison">
-                        <div><span>分割前</span><code>@split.Before</code></div>
-                        <span aria-hidden="true">→</span>
-                        <div><span>分割後</span><code>@split.After</code></div>
-                    </div>
-                    <p>ヒント <code>@split.Hint</code></p>
-                </div>
-            }
             <dl class="details">
                 <div><dt>判定中の単位</dt><dd>@(completed ? "入力完了" : _pattern.GetSegment(current))</dd></div>
                 <div><dt>打ちかけ</dt><dd><code>@(string.IsNullOrEmpty(_session.PendingInput) ? "—" : _session.PendingInput)</code></dd></div>
@@ -122,28 +99,20 @@
 
 @code {
     private sealed record Step(string Key, string Result, string Segments, string Hint, string CurrentSegment);
-    private sealed record SplitChange(char Key, string Before, string After, string Hint);
 
     private readonly IConversionable _japaneseDictionary = new ConversionDictionary(JapaneseRomajiMappings.Create());
     private readonly IConversionable _customDictionary = CustomLanguage.CreateDictionary();
     private readonly IDestinationSeparator _japaneseSeparator = new JapaneseDestinationSeparator();
     private readonly IDestinationSeparator _customSeparator = new CustomLanguage.Separator();
     private readonly List<Step> _steps = [];
-    private string _reading = "まっちゃ";
+    private string _reading = "あんこ";
     private string _activeReading = "";
     private string? _error;
     private TypingPattern? _pattern;
     private TypingSession? _session;
-    private SplitChange? _lastSplit;
     private ElementReference _typingInput;
     private bool _custom;
     private bool _focusInput;
-
-    protected override void OnInitialized()
-    {
-        Confirm();
-        _focusInput = false;
-    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -203,32 +172,13 @@
             ? new CustomLanguage.Session(pattern, dictionary)
             : new JapaneseTypingSession(pattern, dictionary);
         _steps.Clear();
-        _lastSplit = null;
-        _focusInput = true;
-    }
-
-    private void PrepareSplitExample()
-    {
-        Reset();
-        foreach (char key in "matt")
-            ApplyKey(key);
-    }
-
-    private void FinishSplitExample()
-    {
-        ApplyKey('i');
         _focusInput = true;
     }
 
     private void HandleKey(KeyboardEventArgs key)
     {
-        if (key.Key.Length == 1 && !key.CtrlKey && !key.AltKey && !key.MetaKey)
-            ApplyKey(key.Key[0]);
-    }
-
-    private void ApplyKey(char key)
-    {
-        if (_session is null || _pattern is null || _session.CurrentSegmentIndex >= _pattern.SegmentCount)
+        if (_session is null || _pattern is null || _session.CurrentSegmentIndex >= _pattern.SegmentCount ||
+            key.Key.Length != 1 || key.CtrlKey || key.AltKey || key.MetaKey)
             return;
 
         int previousIndex = _session.CurrentSegmentIndex;
@@ -238,7 +188,7 @@
         string previousHint = _pattern.Hint;
         string previousSegments = ShowSegments(_pattern);
 
-        TypingResult result = _session.Input(key);
+        TypingResult result = _session.Input(key.Key[0]);
         string segments = ShowSegments(_pattern);
         int currentIndex = _session.CurrentSegmentIndex;
         string currentSegment = currentIndex < _pattern.SegmentCount ? _pattern.GetSegment(currentIndex) : "入力完了";
@@ -246,13 +196,10 @@
 
         string summary = result == TypingResult.Miss ? "ミス" : "受理";
         if (_pattern.SegmentCount > previousCount)
-        {
             summary = $"「{previousSegment}」を再分割";
-            _lastSplit = new SplitChange(key, previousSegments, segments, ShowChange(previousHint, hint));
-        }
         else if (previousSegment == "ん" && currentIndex > previousIndex &&
                  previousCandidate != "n" && _pattern.GetCandidate(previousIndex) == "n")
-            summary = $"「ん」を n で確定し、{key} を次の単位に渡す";
+            summary = $"「ん」を n で確定し、{key.Key} を次の単位に渡す";
         else if (previousHint != hint)
             summary = "候補を切り替え";
         else if (result == TypingResult.Completed)
@@ -260,7 +207,7 @@
         else if (currentIndex > previousIndex)
             summary = "次の単位へ進む";
 
-        _steps.Insert(0, new Step(key.ToString(), summary, ShowChange(previousSegments, segments),
+        _steps.Insert(0, new Step(key.Key, summary, ShowChange(previousSegments, segments),
             ShowChange(previousHint, hint), ShowChange(previousSegment, currentSegment)));
         if (_steps.Count > 12)
             _steps.RemoveAt(_steps.Count - 1);
