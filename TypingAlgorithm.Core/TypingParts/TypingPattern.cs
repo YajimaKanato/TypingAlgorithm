@@ -12,16 +12,13 @@ namespace TypingAlgorithm
         readonly List<string> _destinationSeparated;
         /// <summary>変換候補のリスト</summary>
         readonly List<string> _sourceCandidates;
-        /// <summary>変換先の言語</summary>
-        readonly string _destination;
 
         /// <summary>変換候補のヒントを取得するプロパティ</summary>
-        public string Hint => string.Concat(_sourceCandidates);
+        internal string Hint => string.Concat(_sourceCandidates);
         /// <summary>分割数を取得するプロパティ</summary>
-        public int SegmentCount => _destinationSeparated.Count;
-
+        internal int SegmentCount => _destinationSeparated.Count;
         /// <summary>指定した入力単位で選ばれている候補を取得する。</summary>
-        public string GetCandidate(int index) => _sourceCandidates[index];
+        internal string GetCandidate(int index) => _sourceCandidates[index];
 
         public TypingPattern(IConversionable conversionable,
             string destination,
@@ -29,13 +26,13 @@ namespace TypingAlgorithm
         {
             _conversionable = conversionable
                 ?? throw new ArgumentNullException(nameof(conversionable));
-            _destination = destination
-                ?? throw new ArgumentNullException(nameof(destination));
+            if (destination == null)
+                throw new ArgumentNullException(nameof(destination));
             if (destinationSeparator == null)
                 throw new ArgumentNullException(nameof(destinationSeparator));
 
             // 変換先の言語を分割する
-            _destinationSeparated = destinationSeparator.SeparateDestination(_destination);
+            _destinationSeparated = destinationSeparator.SeparateDestination(destination);
 
             // 変換候補のリストをつくる
             _sourceCandidates = new(destination.Length);
@@ -52,7 +49,7 @@ namespace TypingAlgorithm
         /// <param name="index">インデックス</param>
         /// <returns>分割文字列</returns>
         /// <exception cref="ArgumentOutOfRangeException">範囲外</exception>
-        public string GetSegment(int index)
+        internal string GetSegment(int index)
         {
             if (index < 0 || _destinationSeparated.Count <= index)
                 throw new ArgumentOutOfRangeException(nameof(index));
@@ -67,7 +64,7 @@ namespace TypingAlgorithm
         /// <param name="separateLength">分割サイズ</param>
         /// <param name="newCandidate">新しい候補</param>
         /// <exception cref="ArgumentOutOfRangeException">範囲外</exception>
-        public void UpdateCandidate(int index, int separateLength, string newCandidate)
+        internal void UpdateCandidate(int index, int separateLength, string newCandidate)
         {
             var segment = GetSegment(index);
 

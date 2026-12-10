@@ -13,19 +13,27 @@ namespace TypingAlgorithm
         protected string _pendingInput = string.Empty;
         /// <summary>現在指定している変換言語のインデックス</summary>
         protected int _currentSegmentIndex = 0;
+        string _displayText;
 
+        /// <summary>問題表示用テキスト</summary>
+        public string DisplayText => _displayText;
+        /// <summary>変換候補のヒントを取得するプロパティ</summary>
+        public string Hint => _typingPattern?.Hint;
         /// <summary>現在の入力単位の位置。完了時は分割数と同じ値になる。</summary>
         public int CurrentSegmentIndex => _currentSegmentIndex;
-
         /// <summary>現在の入力単位で受理済みの文字列。</summary>
         public string PendingInput => _pendingInput;
 
-        public TypingSession(TypingPattern typingPattern, IConversionable conversionable)
+        public TypingSession(
+            TypingPattern typingPattern,
+            IConversionable conversionable,
+            TypingQuestion typingQuestion)
         {
             _typingPattern = typingPattern
                 ?? throw new ArgumentNullException(nameof(typingPattern));
             _conversionable = conversionable
                 ?? throw new ArgumentNullException(nameof(conversionable));
+            _displayText = typingQuestion.DisplayText;
         }
 
         public TypingResult Input(char key)

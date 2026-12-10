@@ -15,16 +15,16 @@ internal static class ConsoleTypingGame
         {
             var pattern = new TypingPattern(dictionary, question.Reading, separator);
             var session = createSession(pattern, dictionary);
-            Console.WriteLine($"問題: {question.DisplayText} [{pattern.Hint}]");
+            Console.WriteLine($"問題: {question.DisplayText} [{session.Hint}]");
 
-            if (!PlayQuestion(pattern, session))
+            if (!PlayQuestion(session))
                 return;
         }
 
         Console.WriteLine("すべての問題が完了しました。");
     }
 
-    private static bool PlayQuestion(TypingPattern pattern, TypingSession session)
+    private static bool PlayQuestion(TypingSession session)
     {
         while (true)
         {
@@ -35,12 +35,12 @@ internal static class ConsoleTypingGame
             var result = session.Input(key.KeyChar);
             if (result == TypingResult.Completed)
             {
-                Console.WriteLine($"完了: {pattern.Hint}");
+                Console.WriteLine($"完了: {session.Hint}");
                 return true;
             }
 
             string message = result == TypingResult.Miss ? "ミス" : "入力 OK";
-            Console.WriteLine($"{message} [{pattern.Hint}]");
+            Console.WriteLine($"{message} [{session.Hint}]");
         }
     }
 }
