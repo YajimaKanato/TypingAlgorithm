@@ -43,8 +43,23 @@
 - **辞書にない入力単位。** 初期分割や再分割で辞書にない単位ができると、その単位で入力が止まる場合があります。
 - **候補順による曖昧さ。** 最初に合った候補を採用するため、`n` と `nn` のように候補の先頭が重なる場合は、辞書の登録順が確定のタイミングに影響します。
 
+## プロジェクト構成
+
+| プロジェクト | 担当 |
+| --- | --- |
+| `TypingAlgorithm.Core` | 共通の入力判定、分割状態、辞書、問題提供のインターフェース |
+| `TypingAlgorithm.Japanese` | 日本語の辞書・分割ルール・全10問 |
+| `TypingAlgorithm.Custom` | 架空言語の辞書・分割ルール・全3問 |
+
+日本語版と架空言語版はそれぞれ Core を参照します。キー取得と画面表示は `Console/ConsoleTypingGame.cs` を共有しています。
+
 ## 動かし方
 
-.NET 10 SDK が入った環境で、`ConsoleApp1.csproj` があるフォルダから `dotnet run` を実行します。親フォルダから起動する場合は、`dotnet run --project ./ConsoleApp1/ConsoleApp1.csproj` を使います。
+.NET 10 SDK を使い、`TypingAlgorithm.slnx` があるフォルダで実行します。
 
-全10問が登録順に出題され、「抹茶」は3問目です。`Esc` で終了します。
+```sh
+dotnet run --project TypingAlgorithm.Japanese
+dotnet run --project TypingAlgorithm.Custom
+```
+
+日本語版の「抹茶」は3問目です。どちらも `Esc` で終了します。

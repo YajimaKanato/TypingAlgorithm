@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="TypingAlgorithm.Core/TypingAlgorithm.Core.csproj" />
+  <Project Path="TypingAlgorithm.Japanese/TypingAlgorithm.Japanese.csproj" />
+  <Project Path="TypingAlgorithm.Custom/TypingAlgorithm.Custom.csproj" />
+</Solution>
