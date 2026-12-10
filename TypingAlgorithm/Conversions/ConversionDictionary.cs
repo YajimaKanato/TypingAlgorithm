@@ -8,7 +8,7 @@ namespace TypingAlgorithm
         /// <summary>変換言語から入力言語への変換情報を保持する辞書</summary>
         readonly Dictionary<string, string[]> _conversions;
 
-        public ConversionDictionary(ConversionDestinationToSource[] conversions)
+        public ConversionDictionary(params ConversionDestinationToSource[] conversions)
         {
             // 対応表の作成
             _conversions = new();

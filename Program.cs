@@ -6,31 +6,68 @@ public static class Program
 {
     public static void Main(string[] args)
     {
-        const string reading = "きゃく";
-        var dictionary = new ConversionDictionary(new[]
+        if (args.Length == 1 && args[0] == "--custom")
         {
-            new ConversionDestinationToSource("きゃ", "kya"),
-            new ConversionDestinationToSource("き", "ki"),
-            new ConversionDestinationToSource("ゃ", "lya", "xya"),
-            new ConversionDestinationToSource("く", "ku", "cu", "qu")
-        });
-        var pattern = new TypingPattern(dictionary, reading, new JapaneseDestinationSeparator());
-        var session = new JapaneseTypingSession(pattern, dictionary);
+            RunQuestions(
+                CustomLanguageSample.CreateDictionary(),
+                CustomLanguageSample.CreateQuestionProvider(),
+                new CustomLanguageSample.Separator(),
+                (pattern, dictionary) => new CustomLanguageSample.Session(pattern, dictionary));
+            return;
+        }
 
-        Console.WriteLine($"問題: {reading} [{pattern.Hint}]");
+        var dictionary = new ConversionDictionary(JapaneseRomajiMappings.Create());
+        ITypingQuestionProvider provider = new SequentialTypingQuestionProvider(new[]
+        {
+            new TypingQuestion("客", "きゃく"),
+            new TypingQuestion("聞く", "きく"),
+            new TypingQuestion("抹茶", "まっちゃ"),
+            new TypingQuestion("切手", "きって"),
+            new TypingQuestion("写真", "しゃしん"),
+            new TypingQuestion("電車", "でんしゃ"),
+            new TypingQuestion("図書館", "としょかん"),
+            new TypingQuestion("散歩道", "さんぽみち"),
+            new TypingQuestion("学校へ行く", "がっこうへいく"),
+            new TypingQuestion("きょうは晴れ", "きょうははれ")
+        });
+        RunQuestions(dictionary, provider, new JapaneseDestinationSeparator(),
+            (pattern, conversion) => new JapaneseTypingSession(pattern, conversion));
+    }
+
+    private static void RunQuestions(
+        IConversionable dictionary,
+        ITypingQuestionProvider provider,
+        IDestinationSeparator separator,
+        Func<TypingPattern, IConversionable, TypingSession> createSession)
+    {
         Console.WriteLine("Esc で終了");
 
+        while (provider.TryGetQuestion(out var question))
+        {
+            var pattern = new TypingPattern(dictionary, question.Reading, separator);
+            var session = createSession(pattern, dictionary);
+            Console.WriteLine($"問題: {question.DisplayText} [{pattern.Hint}]");
+
+            if (!PlayQuestion(pattern, session))
+                return;
+        }
+
+        Console.WriteLine("すべての問題が完了しました。");
+    }
+
+    private static bool PlayQuestion(TypingPattern pattern, TypingSession session)
+    {
         while (true)
         {
             var key = Console.ReadKey(intercept: true);
             if (key.Key == ConsoleKey.Escape)
-                return;
+                return false;
 
             var result = session.Input(key.KeyChar);
             if (result == TypingResult.Completed)
             {
                 Console.WriteLine($"完了: {pattern.Hint}");
-                return;
+                return true;
             }
 
             string message = result == TypingResult.Miss ? "ミス" : "入力 OK";
