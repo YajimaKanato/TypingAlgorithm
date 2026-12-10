@@ -49,8 +49,6 @@ flowchart TD
 
 `matt` のあとに `ya` と打てば、「っちゃ」はひとまとまりのまま完了します。**同じ読みでも、実際に打ったキーによって次の入力単位が変わる**のがこの実装の特徴です。初期分割と入力中の再分割は、元の Unity 版から引き継いだ考え方です。[元の初期分割](https://github.com/YajimaKanato/Kinds-of-White/blob/main/Assets/Script/TypingManager.cs#L121-L150) · [元の候補探索](https://github.com/YajimaKanato/Kinds-of-White/blob/main/Assets/Script/TypingManager.cs#L287-L340)
 
-連続する「っ」も後ろのまとまりに含めます。「っっっっぱ」では「ぱ」の `pa` に「っ」4つ分の `p` が付いて、初期ヒントは `pppppa` になります。日本語辞書は対応表にない候補を必要になった時点で作り、再利用します。
-
 ### 「あんこ」を打つとき
 
 最初の区切りは `[あ] [ん] [こ]` です。「ん」の先頭候補が `nn` なので、初期ヒントは `annko` になります。
@@ -89,7 +87,7 @@ flowchart TD
 ```csharp
 using TypingAlgorithm;
 
-var dictionary = new JapaneseRomajiDictionary();
+var dictionary = new ConversionDictionary(JapaneseRomajiMappings.Create());
 var pattern = new TypingPattern(dictionary, "まっちゃ", new JapaneseDestinationSeparator());
 var session = new JapaneseTypingSession(pattern, dictionary);
 ```

@@ -15,11 +15,10 @@ namespace TypingAlgorithm
             // カウンタ変数を使って分割する
             for (int index = 0; index < destination.Length;)
             {
-                // 連続する「っ」をすべて直後のかなとまとめる。
-                int end = index;
-                while (end < destination.Length && destination[end] == 'っ')
-                    end++;
-                if (end < destination.Length)
+                // 格納する文字列の次を指す
+                int end = index + 1;
+                // 「っ」は直後の文字まで含める
+                if (destination[index] == 'っ' && end < destination.Length)
                     end++;
 
                 // 小さいかなを含めてから、まとまりを一度だけ切り出す

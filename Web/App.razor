@@ -31,7 +31,6 @@
                 <button type="button" @onclick='() => ChooseExample("あんこ")'>あんこ</button>
                 <button type="button" @onclick='() => ChooseExample("まっちゃ")'>まっちゃ</button>
                 <button type="button" @onclick='() => ChooseExample("きゃく")'>きゃく</button>
-                <button type="button" @onclick='() => ChooseExample("っっっっぱ")'>っっっっぱ</button>
             }
         </div>
         @if (_error is not null)
@@ -101,7 +100,7 @@
 @code {
     private sealed record Step(string Key, string Result, string Segments, string Hint, string CurrentSegment);
 
-    private readonly IConversionable _japaneseDictionary = new JapaneseRomajiDictionary();
+    private readonly IConversionable _japaneseDictionary = new ConversionDictionary(JapaneseRomajiMappings.Create());
     private readonly IConversionable _customDictionary = CustomLanguage.CreateDictionary();
     private readonly IDestinationSeparator _japaneseSeparator = new JapaneseDestinationSeparator();
     private readonly IDestinationSeparator _customSeparator = new CustomLanguage.Separator();
