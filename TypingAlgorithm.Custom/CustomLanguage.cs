@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace TypingAlgorithm
 {
-    internal static class CustomLanguageSample
+    public static class CustomLanguage
     {
         public static IConversionable CreateDictionary()
         {
@@ -14,16 +14,6 @@ namespace TypingAlgorithm
                 new ConversionDestinationToSource("β", "mi"),
                 new ConversionDestinationToSource("γ", "so"),
                 new ConversionDestinationToSource("δ", "ta", "da")
-            });
-        }
-
-        public static ITypingQuestionProvider CreateQuestionProvider()
-        {
-            return new SequentialTypingQuestionProvider(new[]
-            {
-                new TypingQuestion("αβ・γ（朝の光）", "αβ・γ"),
-                new TypingQuestion("γ・δ（風の音）", "γ・δ"),
-                new TypingQuestion("δ・αβ（夜の空）", "δ・αβ")
             });
         }
 

@@ -2,4 +2,8 @@
   <Project Path="TypingAlgorithm.Core/TypingAlgorithm.Core.csproj" />
   <Project Path="TypingAlgorithm.Japanese/TypingAlgorithm.Japanese.csproj" />
   <Project Path="TypingAlgorithm.Custom/TypingAlgorithm.Custom.csproj" />
+  <Folder Name="/Console/">
+    <Project Path="Console/Japanese/TypingAlgorithm.Japanese.Console.csproj" />
+    <Project Path="Console/Custom/TypingAlgorithm.Custom.Console.csproj" />
+  </Folder>
 </Solution>

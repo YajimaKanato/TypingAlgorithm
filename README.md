@@ -48,18 +48,40 @@
 | プロジェクト | 担当 |
 | --- | --- |
 | `TypingAlgorithm.Core` | 共通の入力判定、分割状態、辞書、問題提供のインターフェース |
-| `TypingAlgorithm.Japanese` | 日本語の辞書・分割ルール・全10問 |
-| `TypingAlgorithm.Custom` | 架空言語の辞書・分割ルール・全3問 |
+| `TypingAlgorithm.Japanese` | 日本語の辞書、分割ルール、入力判定 |
+| `TypingAlgorithm.Custom` | 架空言語の辞書、分割ルール、入力判定 |
 
-日本語版と架空言語版はそれぞれ Core を参照します。キー取得と画面表示は `Console/ConsoleTypingGame.cs` を共有しています。
+日本語と架空言語のライブラリはそれぞれ Core を参照します。デモ問題とコンソール操作は `Console/` にあります。
+
+## 外部プロジェクトから使う
+
+外部の .NET 10 プロジェクトの `.csproj` に、使いたいライブラリの `ProjectReference` を追加します。パスは外部プロジェクトの場所に合わせてください。
+
+| 使いたい機能 | 参照するプロジェクト |
+| --- | --- |
+| 共通アルゴリズムの上に独自ルールを作る | `TypingAlgorithm.Core/TypingAlgorithm.Core.csproj` |
+| 日本語版を組み込む | `TypingAlgorithm.Japanese/TypingAlgorithm.Japanese.csproj` |
+| 架空言語版を組み込む | `TypingAlgorithm.Custom/TypingAlgorithm.Custom.csproj` |
+
+言語ライブラリを参照すると Core も参照されます。たとえば日本語版は、呼び出し側のキー入力を `session.Input(key)` に渡して使えます。
+
+```csharp
+using TypingAlgorithm;
+
+var dictionary = new ConversionDictionary(JapaneseRomajiMappings.Create());
+var pattern = new TypingPattern(dictionary, "まっちゃ", new JapaneseDestinationSeparator());
+var session = new JapaneseTypingSession(pattern, dictionary);
+```
+
+架空言語版では `CustomLanguage.CreateDictionary()`、`CustomLanguage.Separator`、`CustomLanguage.Session` を使います。
 
 ## 動かし方
 
 .NET 10 SDK を使い、`TypingAlgorithm.slnx` があるフォルダで実行します。
 
 ```sh
-dotnet run --project TypingAlgorithm.Japanese
-dotnet run --project TypingAlgorithm.Custom
+dotnet run --project Console/Japanese
+dotnet run --project Console/Custom
 ```
 
-日本語版の「抹茶」は3問目です。どちらも `Esc` で終了します。
+日本語デモは全10問で「抹茶」は3問目です。架空言語デモは全3問です。どちらも `Esc` で終了します。
