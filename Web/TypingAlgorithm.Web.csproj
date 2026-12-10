@@ -6,7 +6,6 @@
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
   </PropertyGroup>
   <ItemGroup>
-    <StaticWebAssetFingerprintPattern Include="Stylesheet" Pattern="app.css" Expression="#[.{fingerprint}]!" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" PrivateAssets="all" />
     <ProjectReference Include="../TypingAlgorithm.Japanese/TypingAlgorithm.Japanese.csproj" />

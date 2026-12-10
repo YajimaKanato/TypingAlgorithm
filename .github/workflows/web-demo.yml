@@ -28,10 +28,13 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Publish browser app
         run: dotnet publish Web/TypingAlgorithm.Web.csproj -c Release -o publish
-      - name: Set GitHub Pages base path
+      - name: Set GitHub Pages base path and stylesheet version
         env:
           REPOSITORY: ${{ github.event.repository.name }}
-        run: sed -i "s|<base href=\"/\"|<base href=\"/$REPOSITORY/\"|" publish/wwwroot/index.html
+        run: |
+          test -f publish/wwwroot/app.css
+          sed -i -e "s|<base href=\"/\"|<base href=\"/$REPOSITORY/\"|" \
+                 -e "s|href=\"app.css\"|href=\"app.css?v=$GITHUB_SHA\"|" publish/wwwroot/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: publish/wwwroot
