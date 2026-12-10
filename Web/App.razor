@@ -1,0 +1,129 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using TypingAlgorithm
+
+<main class="page">
+    <header class="header">
+        <h1>Typing<span>Algorithm</span></h1>
+        <div class="modes" aria-label="言語">
+            <button type="button" aria-pressed="@(!_custom)" @onclick="() => Start(false)">日本語</button>
+            <button type="button" aria-pressed="@_custom" @onclick="() => Start(true)">架空言語</button>
+        </div>
+    </header>
+
+    <section class="board" aria-label="タイピング問題">
+        <div class="meter">
+            <span>進捗</span>
+            <progress value="@_completed" max="@_questions.Length"></progress>
+            <span>@_completed / @_questions.Length</span>
+        </div>
+
+        @if (_session is not null)
+        {
+            <div class="question">
+                <h2>@_questions[_completed].DisplayText</h2>
+                <p class="hint" aria-label="ローマ字ヒント"><span>@_pattern!.Hint[.._accepted]</span>@_pattern.Hint[_accepted..]</p>
+            </div>
+            <label for="typing-input">キー入力</label>
+            <input id="typing-input" @ref="_typingInput" readonly
+                   aria-describedby="typing-status" placeholder="ここを選択して半角英数で入力"
+                   @onkeydown="HandleKey" />
+            <p class="status @(_miss ? "miss" : "")" id="typing-status" aria-live="polite">
+                @(_miss ? "ミス。続けて入力できます。" : "")
+            </p>
+        }
+        else
+        {
+            <div class="question" role="status">
+                <h2>全問クリア</h2>
+            </div>
+            <button class="restart" type="button" @onclick="() => Start(_custom)">もう一度遊ぶ</button>
+        }
+    </section>
+</main>
+
+@code {
+    private static readonly TypingQuestion[] JapaneseQuestions =
+    [
+        new("客", "きゃく"),
+        new("抹茶", "まっちゃ"),
+        new("餡子", "あんこ"),
+        new("電車", "でんしゃ"),
+        new("学校へ行く", "がっこうへいく")
+    ];
+
+    private static readonly TypingQuestion[] CustomQuestions =
+    [
+        new("αβ・γ（朝の光）", "αβ・γ"),
+        new("γ・δ（風の音）", "γ・δ"),
+        new("δ・αβ（夜の空）", "δ・αβ")
+    ];
+
+    private readonly IConversionable _japaneseDictionary = new ConversionDictionary(JapaneseRomajiMappings.Create());
+    private readonly IConversionable _customDictionary = CustomLanguage.CreateDictionary();
+    private readonly IDestinationSeparator _japaneseSeparator = new JapaneseDestinationSeparator();
+    private readonly IDestinationSeparator _customSeparator = new CustomLanguage.Separator();
+    private TypingQuestion[] _questions = JapaneseQuestions;
+    private TypingPattern? _pattern;
+    private TypingSession? _session;
+    private ElementReference _typingInput;
+    private int _completed;
+    private int _accepted;
+    private bool _custom;
+    private bool _miss;
+    private bool _focusInput;
+
+    protected override void OnInitialized() => Start(false);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusInput && _session is not null)
+        {
+            _focusInput = false;
+            await _typingInput.FocusAsync();
+        }
+    }
+
+    private void Start(bool custom)
+    {
+        _custom = custom;
+        _questions = custom ? CustomQuestions : JapaneseQuestions;
+        _completed = 0;
+        OpenQuestion();
+        _focusInput = true;
+    }
+
+    private void OpenQuestion()
+    {
+        IConversionable dictionary = _custom ? _customDictionary : _japaneseDictionary;
+        IDestinationSeparator separator = _custom ? _customSeparator : _japaneseSeparator;
+        var pattern = new TypingPattern(dictionary, _questions[_completed].Reading, separator);
+        _pattern = pattern;
+        _session = _custom
+            ? new CustomLanguage.Session(pattern, dictionary)
+            : new JapaneseTypingSession(pattern, dictionary);
+        _accepted = 0;
+        _miss = false;
+    }
+
+    private void HandleKey(KeyboardEventArgs key)
+    {
+        if (_session is null || key.Key.Length != 1 || key.CtrlKey || key.AltKey || key.MetaKey)
+            return;
+
+        var result = _session.Input(key.Key[0]);
+        _miss = result == TypingResult.Miss;
+        if (_miss)
+            return;
+
+        _accepted++;
+        if (result != TypingResult.Completed)
+            return;
+
+        _completed++;
+        if (_completed == _questions.Length)
+            _session = null;
+        else
+            OpenQuestion();
+    }
+}

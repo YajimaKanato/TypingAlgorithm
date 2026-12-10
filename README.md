@@ -143,3 +143,15 @@ dotnet run --project Console/Custom
 ```
 
 日本語デモは全10問で「抹茶」は3問目です。架空言語デモは全3問です。どちらも `Esc` で終了します。
+
+## Web デモ
+
+ブラウザ版は Core と言語ライブラリをブラウザ内で実行します。ローカルでは次のコマンドで起動します。
+
+```sh
+dotnet run --project Web/TypingAlgorithm.Web.csproj
+```
+
+入力欄を選び、IME をオフにして入力します。日本語と架空言語は画面上部のボタンで切り替えられます。
+
+GitHub Pages のプレビューは `feature/web-demo` ブランチから公開します。リポジトリの **Settings > Pages > Source** に **GitHub Actions** を指定し、Actions の **Web demo preview** が完了すると、[プレビュー](https://yajimakanato.github.io/TypingAlgorithm/) で遊べます。

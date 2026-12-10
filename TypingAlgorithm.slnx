@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Web/">
+    <Project Path="Web/TypingAlgorithm.Web.csproj" />
+  </Folder>
   <Project Path="TypingAlgorithm.Core/TypingAlgorithm.Core.csproj" />
   <Project Path="TypingAlgorithm.Japanese/TypingAlgorithm.Japanese.csproj" />
   <Project Path="TypingAlgorithm.Custom/TypingAlgorithm.Custom.csproj" />
