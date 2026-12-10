@@ -82,17 +82,46 @@ flowchart TD
 | 日本語版を組み込む | `TypingAlgorithm.Japanese/TypingAlgorithm.Japanese.csproj` |
 | 架空言語版を組み込む | `TypingAlgorithm.Custom/TypingAlgorithm.Custom.csproj` |
 
-言語ライブラリを参照すると Core も参照されます。たとえば日本語版は、呼び出し側のキー入力を `session.Input(key)` に渡して使えます。
+言語ライブラリを参照すると Core も参照されます。
+
+### 1問分のセッションで出題から入力判定まで行う
+
+**出題するたびに `TypingSession` を1つ作ります。** 問題文は `session.DisplayText`、現在のヒントは `session.Hint` から取得できます。キーを `session.Input(key)` に渡すと、ミス・受理・完了のいずれかが返ります。
+
+次は「抹茶」を1問だけ出題するコンソールの例です。
 
 ```csharp
+using System;
 using TypingAlgorithm;
 
 var dictionary = new ConversionDictionary(JapaneseRomajiMappings.Create());
 var question = new TypingQuestion("抹茶", "まっちゃ");
+var separator = new JapaneseDestinationSeparator();
+
 var session = TypingGameService.GenerateTypingPattern(
-    dictionary, question, new JapaneseDestinationSeparator(),
+    dictionary, question, separator,
     (pattern, conversion, item) => new JapaneseTypingSession(pattern, conversion, item));
+
+Console.WriteLine($"{session.DisplayText} [{session.Hint}]");
+
+while (true)
+{
+    var key = Console.ReadKey(intercept: true);
+    if (key.Key == ConsoleKey.Escape)
+        break;
+
+    TypingResult result = session.Input(key.KeyChar);
+    if (result == TypingResult.Completed)
+    {
+        Console.WriteLine("入力完了");
+        break;
+    }
+
+    Console.WriteLine(result == TypingResult.Miss ? "ミス" : session.Hint);
+}
 ```
+
+`GenerateTypingPattern()` がセッションの生成に必要な `TypingPattern` を組み立てます。アプリ側が持つのはセッションだけです。複数問を出す場合は、`ITypingQuestionProvider` などから次の問題を取得し、新しいセッションを作ります。辞書と分割ルールは使い回せます。
 
 架空言語版では `CustomLanguage.CreateDictionary()`、`CustomLanguage.Separator`、`CustomLanguage.Session` を使います。
 
@@ -124,12 +153,12 @@ https://github.com/YajimaKanato/TypingAlgorithm.git?path=/TypingAlgorithm.Custom
 
 共通アルゴリズムだけ使う場合は Core を追加します。日本語版は Core と Japanese、架空言語版は Core と Custom を追加します。Git URL で取り込む場合は先に Core を追加してください。Unity はパッケージの依存関係から Git URL を取得できないため、利用する Unity プロジェクトに各 URL を登録します。[Unity の Git URL ガイド](https://docs.unity3d.com/es/current/Manual/upm-git.html)
 
-取り込み後は、下記と同じように Unity 側の文字入力を `TypingSession.Input()` に渡します。
+取り込み後は、上の例と同じように1問につき1つのセッションを作ります。問題文には `DisplayText`、ヒントには `Hint` を表示し、Unity の文字入力イベントから `session.Input(key)` を呼び出します。
 
 ### ソースを取り込む
 
 1. Unity の `Assets/TypingAlgorithm/` に、`TypingAlgorithm.Core/` の C# ソースを置きます。日本語版を使うなら `TypingAlgorithm.Japanese/`、架空言語版なら `TypingAlgorithm.Custom/` の C# ソースも追加します。取り込む対象はライブラリの `.cs` ファイルです。
-2. 出題時に Unity 側のコンポーネントから `TypingPattern` と `TypingSession` を作ります。文字入力イベントで1文字ずつ `session.Input(key)` に渡し、画面には `session.Hint` を表示します。`TypingResult.Completed` が返ったら次の問題に進みます。
+2. Unity 側のコンポーネントから `TypingGameService.GenerateTypingPattern()` を呼び出してセッションを作ります。`TypingResult.Completed` が返ったら、次の問題のセッションを作ります。
 
 ### DLL を取り込む
 
