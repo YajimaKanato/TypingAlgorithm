@@ -18,7 +18,7 @@ namespace TypingAlgorithm
             IConversionable conversionable,
             TypingQuestion typingQuestion,
             IDestinationSeparator destinationSeparator,
-            Func<TypingPattern, IConversionable, TypingSession> createSession)
+            Func<TypingPattern, IConversionable, TypingQuestion, TypingSession> createSession)
         {
             if (conversionable == null)
                 throw new ArgumentNullException(nameof(conversionable));
@@ -28,7 +28,7 @@ namespace TypingAlgorithm
             // タイピングの分割状態を担当するクラスのインスタンス
             var pattern = new TypingPattern(conversionable, typingQuestion.Reading, destinationSeparator);
 
-            return createSession(pattern, conversionable);
+            return createSession(pattern, conversionable, typingQuestion);
         }
     }
 }

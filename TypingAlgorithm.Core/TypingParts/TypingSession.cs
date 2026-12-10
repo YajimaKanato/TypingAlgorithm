@@ -23,6 +23,14 @@ namespace TypingAlgorithm
         public int CurrentSegmentIndex => _currentSegmentIndex;
         /// <summary>現在の入力単位で受理済みの文字列。</summary>
         public string PendingInput => _pendingInput;
+        public int SegmentCount => _typingPattern.SegmentCount;
+
+        public string GetSegment(int index) => _typingPattern.GetSegment(index);
+
+        public string GetCandidate(int index) => _typingPattern.GetCandidate(index);
+
+        protected void UpdateCandidate(int index, int length, string candidate) =>
+            _typingPattern.UpdateCandidate(index, length, candidate);
 
         public TypingSession(
             TypingPattern typingPattern,

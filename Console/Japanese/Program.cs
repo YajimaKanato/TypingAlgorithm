@@ -19,6 +19,6 @@ internal static class Program
             new TypingQuestion("きょうは晴れ", "きょうははれ")
         });
         ConsoleTypingGame.Run(dictionary, provider, new JapaneseDestinationSeparator(),
-            (pattern, conversion) => new JapaneseTypingSession(pattern, conversion));
+            (pattern, conversion, question) => new JapaneseTypingSession(pattern, conversion, question));
     }
 }

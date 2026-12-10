@@ -88,8 +88,10 @@ flowchart TD
 using TypingAlgorithm;
 
 var dictionary = new ConversionDictionary(JapaneseRomajiMappings.Create());
-var pattern = new TypingPattern(dictionary, "まっちゃ", new JapaneseDestinationSeparator());
-var session = new JapaneseTypingSession(pattern, dictionary);
+var question = new TypingQuestion("抹茶", "まっちゃ");
+var session = TypingGameService.GenerateTypingPattern(
+    dictionary, question, new JapaneseDestinationSeparator(),
+    (pattern, conversion, item) => new JapaneseTypingSession(pattern, conversion, item));
 ```
 
 架空言語版では `CustomLanguage.CreateDictionary()`、`CustomLanguage.Separator`、`CustomLanguage.Session` を使います。
@@ -127,7 +129,7 @@ https://github.com/YajimaKanato/TypingAlgorithm.git?path=/TypingAlgorithm.Custom
 ### ソースを取り込む
 
 1. Unity の `Assets/TypingAlgorithm/` に、`TypingAlgorithm.Core/` の C# ソースを置きます。日本語版を使うなら `TypingAlgorithm.Japanese/`、架空言語版なら `TypingAlgorithm.Custom/` の C# ソースも追加します。取り込む対象はライブラリの `.cs` ファイルです。
-2. 出題時に Unity 側のコンポーネントから `TypingPattern` と `TypingSession` を作ります。文字入力イベントで1文字ずつ `session.Input(key)` に渡し、画面には `pattern.Hint` を表示します。`TypingResult.Completed` が返ったら次の問題に進みます。
+2. 出題時に Unity 側のコンポーネントから `TypingPattern` と `TypingSession` を作ります。文字入力イベントで1文字ずつ `session.Input(key)` に渡し、画面には `session.Hint` を表示します。`TypingResult.Completed` が返ったら次の問題に進みます。
 
 ### DLL を取り込む
 

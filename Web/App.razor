@@ -39,29 +39,29 @@
         }
     </section>
 
-    @if (_session is not null && _pattern is not null)
+    @if (_session is not null)
     {
         int current = _session.CurrentSegmentIndex;
-        bool completed = current == _pattern.SegmentCount;
+        bool completed = current == _session.SegmentCount;
         <section class="board" aria-label="入力判定">
             <div class="question">
-                <h2>@_activeReading</h2>
+                <h2>@_session.DisplayText</h2>
                 <button type="button" class="reset" @onclick="Reset">入力をリセット</button>
             </div>
             <ol class="segments" aria-label="現在の分割">
-                @for (int index = 0; index < _pattern.SegmentCount; index++)
+                @for (int index = 0; index < _session.SegmentCount; index++)
                 {
                     <li class="@(index == current ? "current" : index < current ? "done" : "")"
                         aria-current="@(index == current ? "step" : null)">
-                        <strong>@_pattern.GetSegment(index)</strong>
-                        <code>@_pattern.GetCandidate(index)</code>
+                        <strong>@_session.GetSegment(index)</strong>
+                        <code>@_session.GetCandidate(index)</code>
                     </li>
                 }
             </ol>
             <dl class="details">
-                <div><dt>判定中の単位</dt><dd>@(completed ? "入力完了" : _pattern.GetSegment(current))</dd></div>
+                <div><dt>判定中の単位</dt><dd>@(completed ? "入力完了" : _session.GetSegment(current))</dd></div>
                 <div><dt>打ちかけ</dt><dd><code>@(string.IsNullOrEmpty(_session.PendingInput) ? "—" : _session.PendingInput)</code></dd></div>
-                <div><dt>全体のヒント</dt><dd><code>@_pattern.Hint</code></dd></div>
+                <div><dt>全体のヒント</dt><dd><code>@_session.Hint</code></dd></div>
             </dl>
             <label for="typing-input">試し打ち</label>
             <input id="typing-input" @ref="_typingInput" readonly disabled="@completed"
@@ -108,7 +108,6 @@
     private string _reading = "あんこ";
     private string _activeReading = "";
     private string? _error;
-    private TypingPattern? _pattern;
     private TypingSession? _session;
     private ElementReference _typingInput;
     private bool _custom;
@@ -130,7 +129,6 @@
 
         _custom = custom;
         _reading = custom ? "αβ・γ" : "あんこ";
-        _pattern = null;
         _session = null;
         _error = null;
     }
@@ -149,56 +147,57 @@
     {
         IConversionable dictionary = _custom ? _customDictionary : _japaneseDictionary;
         IDestinationSeparator separator = _custom ? _customSeparator : _japaneseSeparator;
-        var pattern = new TypingPattern(dictionary, reading, separator);
-        if (pattern.SegmentCount == 0)
+        var question = new TypingQuestion(reading, reading);
+        var session = TypingGameService.GenerateTypingPattern(dictionary, question, separator,
+            (pattern, conversion, problem) => _custom
+                ? new CustomLanguage.Session(pattern, conversion, problem)
+                : new JapaneseTypingSession(pattern, conversion, problem));
+        if (session.SegmentCount == 0)
         {
             _error = "問題の文字列を入力してください。";
             return;
         }
 
-        for (int index = 0; index < pattern.SegmentCount; index++)
+        for (int index = 0; index < session.SegmentCount; index++)
         {
-            if (pattern.GetCandidate(index).Length == 0)
+            if (session.GetCandidate(index).Length == 0)
             {
-                _error = $"「{pattern.GetSegment(index)}」の入力候補が辞書にありません。";
+                _error = $"「{session.GetSegment(index)}」の入力候補が辞書にありません。";
                 return;
             }
         }
 
         _error = null;
         _activeReading = reading;
-        _pattern = pattern;
-        _session = _custom
-            ? new CustomLanguage.Session(pattern, dictionary)
-            : new JapaneseTypingSession(pattern, dictionary);
+        _session = session;
         _steps.Clear();
         _focusInput = true;
     }
 
     private void HandleKey(KeyboardEventArgs key)
     {
-        if (_session is null || _pattern is null || _session.CurrentSegmentIndex >= _pattern.SegmentCount ||
+        if (_session is null || _session.CurrentSegmentIndex >= _session.SegmentCount ||
             key.Key.Length != 1 || key.CtrlKey || key.AltKey || key.MetaKey)
             return;
 
         int previousIndex = _session.CurrentSegmentIndex;
-        int previousCount = _pattern.SegmentCount;
-        string previousSegment = _pattern.GetSegment(previousIndex);
-        string previousCandidate = _pattern.GetCandidate(previousIndex);
-        string previousHint = _pattern.Hint;
-        string previousSegments = ShowSegments(_pattern);
+        int previousCount = _session.SegmentCount;
+        string previousSegment = _session.GetSegment(previousIndex);
+        string previousCandidate = _session.GetCandidate(previousIndex);
+        string previousHint = _session.Hint;
+        string previousSegments = ShowSegments(_session);
 
         TypingResult result = _session.Input(key.Key[0]);
-        string segments = ShowSegments(_pattern);
+        string segments = ShowSegments(_session);
         int currentIndex = _session.CurrentSegmentIndex;
-        string currentSegment = currentIndex < _pattern.SegmentCount ? _pattern.GetSegment(currentIndex) : "入力完了";
-        string hint = _pattern.Hint;
+        string currentSegment = currentIndex < _session.SegmentCount ? _session.GetSegment(currentIndex) : "入力完了";
+        string hint = _session.Hint;
 
         string summary = result == TypingResult.Miss ? "ミス" : "受理";
-        if (_pattern.SegmentCount > previousCount)
+        if (_session.SegmentCount > previousCount)
             summary = $"「{previousSegment}」を再分割";
         else if (previousSegment == "ん" && currentIndex > previousIndex &&
-                 previousCandidate != "n" && _pattern.GetCandidate(previousIndex) == "n")
+                 previousCandidate != "n" && _session.GetCandidate(previousIndex) == "n")
             summary = $"「ん」を n で確定し、{key.Key} を次の単位に渡す";
         else if (previousHint != hint)
             summary = "候補を切り替え";
@@ -213,8 +212,8 @@
             _steps.RemoveAt(_steps.Count - 1);
     }
 
-    private static string ShowSegments(TypingPattern pattern) =>
-        string.Join(" ", Enumerable.Range(0, pattern.SegmentCount).Select(index => $"[{pattern.GetSegment(index)}]"));
+    private static string ShowSegments(TypingSession session) =>
+        string.Join(" ", Enumerable.Range(0, session.SegmentCount).Select(index => $"[{session.GetSegment(index)}]"));
 
     private static string ShowChange(string before, string after) => before == after ? after : $"{before} → {after}";
 }

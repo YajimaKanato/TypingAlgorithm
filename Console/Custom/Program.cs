@@ -13,6 +13,6 @@ internal static class Program
                 new TypingQuestion("δ・αβ（夜の空）", "δ・αβ")
             }),
             new CustomLanguage.Separator(),
-            (pattern, dictionary) => new CustomLanguage.Session(pattern, dictionary));
+            (pattern, dictionary, question) => new CustomLanguage.Session(pattern, dictionary, question));
     }
 }

@@ -30,8 +30,8 @@ namespace TypingAlgorithm
 
         public sealed class Session : TypingSession
         {
-            public Session(TypingPattern pattern, IConversionable dictionary)
-                : base(pattern, dictionary)
+            public Session(TypingPattern pattern, IConversionable dictionary, TypingQuestion question)
+                : base(pattern, dictionary, question)
             {
             }
 

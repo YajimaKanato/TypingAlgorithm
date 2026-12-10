@@ -7,15 +7,14 @@ internal static class ConsoleTypingGame
         IConversionable dictionary,
         ITypingQuestionProvider provider,
         IDestinationSeparator separator,
-        Func<TypingPattern, IConversionable, TypingSession> createSession)
+        Func<TypingPattern, IConversionable, TypingQuestion, TypingSession> createSession)
     {
         Console.WriteLine("Esc で終了");
 
         while (provider.TryGetQuestion(out var question))
         {
-            var pattern = new TypingPattern(dictionary, question.Reading, separator);
-            var session = createSession(pattern, dictionary);
-            Console.WriteLine($"問題: {question.DisplayText} [{session.Hint}]");
+            var session = TypingGameService.GenerateTypingPattern(dictionary, question, separator, createSession);
+            Console.WriteLine($"問題: {session.DisplayText} [{session.Hint}]");
 
             if (!PlayQuestion(session))
                 return;
