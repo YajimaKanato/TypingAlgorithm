@@ -6,124 +6,215 @@
     <header class="header">
         <h1>Typing<span>Algorithm</span></h1>
         <div class="modes" aria-label="言語">
-            <button type="button" aria-pressed="@(!_custom)" @onclick="() => Start(false)">日本語</button>
-            <button type="button" aria-pressed="@_custom" @onclick="() => Start(true)">架空言語</button>
+            <button type="button" aria-pressed="@(!_custom)" @onclick="() => SelectLanguage(false)">日本語</button>
+            <button type="button" aria-pressed="@_custom" @onclick="() => SelectLanguage(true)">架空言語</button>
         </div>
     </header>
 
-    <section class="board" aria-label="タイピング問題">
-        <div class="meter">
-            <span>進捗</span>
-            <progress value="@_completed" max="@_questions.Length"></progress>
-            <span>@_completed / @_questions.Length</span>
+    <section class="board">
+        <h2 class="section-title">問題を作る</h2>
+        <form @onsubmit="Confirm" @onsubmit:preventDefault>
+            <label for="reading">@(_custom ? "架空言語の文字列" : "問題の読み（ひらがな）")</label>
+            <div class="question-form">
+                <input id="reading" @bind="_reading" @bind:event="oninput" maxlength="60"
+                       autocomplete="off" placeholder="@(_custom ? "αβ・γ" : "あんこ")" />
+                <button class="primary" type="submit">確定</button>
+            </div>
+        </form>
+        <div class="examples" aria-label="入力例">
+            @if (_custom)
+            {
+                <button type="button" @onclick='() => ChooseExample("αβ・γ")'>αβ・γ</button>
+            }
+            else
+            {
+                <button type="button" @onclick='() => ChooseExample("あんこ")'>あんこ</button>
+                <button type="button" @onclick='() => ChooseExample("まっちゃ")'>まっちゃ</button>
+                <button type="button" @onclick='() => ChooseExample("きゃく")'>きゃく</button>
+            }
         </div>
-
-        @if (_session is not null)
+        @if (_error is not null)
         {
-            <div class="question">
-                <h2>@_questions[_completed].DisplayText</h2>
-                <p class="hint" aria-label="ローマ字ヒント"><span>@_pattern!.Hint[.._accepted]</span>@_pattern.Hint[_accepted..]</p>
-            </div>
-            <label for="typing-input">キー入力</label>
-            <input id="typing-input" @ref="_typingInput" readonly
-                   aria-describedby="typing-status" placeholder="ここを選択して半角英数で入力"
-                   @onkeydown="HandleKey" />
-            <p class="status @(_miss ? "miss" : "")" id="typing-status" aria-live="polite">
-                @(_miss ? "ミス。続けて入力できます。" : "")
-            </p>
-        }
-        else
-        {
-            <div class="question" role="status">
-                <h2>全問クリア</h2>
-            </div>
-            <button class="restart" type="button" @onclick="() => Start(_custom)">もう一度遊ぶ</button>
+            <p class="miss" role="alert">@_error</p>
         }
     </section>
+
+    @if (_session is not null && _pattern is not null)
+    {
+        int current = _session.CurrentSegmentIndex;
+        bool completed = current == _pattern.SegmentCount;
+        <section class="board" aria-label="入力判定">
+            <div class="question">
+                <h2>@_activeReading</h2>
+                <button type="button" class="reset" @onclick="Reset">入力をリセット</button>
+            </div>
+            <ol class="segments" aria-label="現在の分割">
+                @for (int index = 0; index < _pattern.SegmentCount; index++)
+                {
+                    <li class="@(index == current ? "current" : index < current ? "done" : "")"
+                        aria-current="@(index == current ? "step" : null)">
+                        <strong>@_pattern.GetSegment(index)</strong>
+                        <code>@_pattern.GetCandidate(index)</code>
+                    </li>
+                }
+            </ol>
+            <dl class="details">
+                <div><dt>判定中の単位</dt><dd>@(completed ? "入力完了" : _pattern.GetSegment(current))</dd></div>
+                <div><dt>打ちかけ</dt><dd><code>@(string.IsNullOrEmpty(_session.PendingInput) ? "—" : _session.PendingInput)</code></dd></div>
+                <div><dt>全体のヒント</dt><dd><code>@_pattern.Hint</code></dd></div>
+            </dl>
+            <label for="typing-input">試し打ち</label>
+            <input id="typing-input" @ref="_typingInput" readonly disabled="@completed"
+                   placeholder="ここを選び、半角英数キーを押す" @onkeydown="HandleKey" />
+        </section>
+
+        <section class="board" aria-label="判定の履歴">
+            <h2 class="section-title">判定の履歴</h2>
+            @if (_steps.Count == 0)
+            {
+                <p class="empty">キーを押すと、区切りとヒントの変化がここに表示されます。</p>
+            }
+            else
+            {
+                <ol class="trace" aria-live="polite">
+                    @foreach (var step in _steps)
+                    {
+                        <li>
+                            <kbd>@step.Key</kbd>
+                            <div>
+                                <strong class="@(step.Result == "ミス" ? "miss" : "")">@step.Result</strong>
+                                <dl>
+                                    <div><dt>区切り</dt><dd>@step.Segments</dd></div>
+                                    <div><dt>ヒント</dt><dd><code>@step.Hint</code></dd></div>
+                                    <div><dt>判定中の単位</dt><dd>@step.CurrentSegment</dd></div>
+                                </dl>
+                            </div>
+                        </li>
+                    }
+                </ol>
+            }
+        </section>
+    }
 </main>
 
 @code {
-    private static readonly TypingQuestion[] JapaneseQuestions =
-    [
-        new("客", "きゃく"),
-        new("抹茶", "まっちゃ"),
-        new("餡子", "あんこ"),
-        new("電車", "でんしゃ"),
-        new("学校へ行く", "がっこうへいく")
-    ];
-
-    private static readonly TypingQuestion[] CustomQuestions =
-    [
-        new("αβ・γ（朝の光）", "αβ・γ"),
-        new("γ・δ（風の音）", "γ・δ"),
-        new("δ・αβ（夜の空）", "δ・αβ")
-    ];
+    private sealed record Step(string Key, string Result, string Segments, string Hint, string CurrentSegment);
 
     private readonly IConversionable _japaneseDictionary = new ConversionDictionary(JapaneseRomajiMappings.Create());
     private readonly IConversionable _customDictionary = CustomLanguage.CreateDictionary();
     private readonly IDestinationSeparator _japaneseSeparator = new JapaneseDestinationSeparator();
     private readonly IDestinationSeparator _customSeparator = new CustomLanguage.Separator();
-    private TypingQuestion[] _questions = JapaneseQuestions;
+    private readonly List<Step> _steps = [];
+    private string _reading = "あんこ";
+    private string _activeReading = "";
+    private string? _error;
     private TypingPattern? _pattern;
     private TypingSession? _session;
     private ElementReference _typingInput;
-    private int _completed;
-    private int _accepted;
     private bool _custom;
-    private bool _miss;
     private bool _focusInput;
-
-    protected override void OnInitialized() => Start(false);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_focusInput && _session is not null)
+        if (_focusInput)
         {
             _focusInput = false;
             await _typingInput.FocusAsync();
         }
     }
 
-    private void Start(bool custom)
+    private void SelectLanguage(bool custom)
     {
+        if (_custom == custom)
+            return;
+
         _custom = custom;
-        _questions = custom ? CustomQuestions : JapaneseQuestions;
-        _completed = 0;
-        OpenQuestion();
-        _focusInput = true;
+        _reading = custom ? "αβ・γ" : "あんこ";
+        _pattern = null;
+        _session = null;
+        _error = null;
     }
 
-    private void OpenQuestion()
+    private void ChooseExample(string reading)
+    {
+        _reading = reading;
+        Confirm();
+    }
+
+    private void Confirm() => OpenQuestion(_reading.Trim());
+
+    private void Reset() => OpenQuestion(_activeReading);
+
+    private void OpenQuestion(string reading)
     {
         IConversionable dictionary = _custom ? _customDictionary : _japaneseDictionary;
         IDestinationSeparator separator = _custom ? _customSeparator : _japaneseSeparator;
-        var pattern = new TypingPattern(dictionary, _questions[_completed].Reading, separator);
+        var pattern = new TypingPattern(dictionary, reading, separator);
+        if (pattern.SegmentCount == 0)
+        {
+            _error = "問題の文字列を入力してください。";
+            return;
+        }
+
+        for (int index = 0; index < pattern.SegmentCount; index++)
+        {
+            if (pattern.GetCandidate(index).Length == 0)
+            {
+                _error = $"「{pattern.GetSegment(index)}」の入力候補が辞書にありません。";
+                return;
+            }
+        }
+
+        _error = null;
+        _activeReading = reading;
         _pattern = pattern;
         _session = _custom
             ? new CustomLanguage.Session(pattern, dictionary)
             : new JapaneseTypingSession(pattern, dictionary);
-        _accepted = 0;
-        _miss = false;
+        _steps.Clear();
+        _focusInput = true;
     }
 
     private void HandleKey(KeyboardEventArgs key)
     {
-        if (_session is null || key.Key.Length != 1 || key.CtrlKey || key.AltKey || key.MetaKey)
+        if (_session is null || _pattern is null || _session.CurrentSegmentIndex >= _pattern.SegmentCount ||
+            key.Key.Length != 1 || key.CtrlKey || key.AltKey || key.MetaKey)
             return;
 
-        var result = _session.Input(key.Key[0]);
-        _miss = result == TypingResult.Miss;
-        if (_miss)
-            return;
+        int previousIndex = _session.CurrentSegmentIndex;
+        int previousCount = _pattern.SegmentCount;
+        string previousSegment = _pattern.GetSegment(previousIndex);
+        string previousCandidate = _pattern.GetCandidate(previousIndex);
+        string previousHint = _pattern.Hint;
+        string previousSegments = ShowSegments(_pattern);
 
-        _accepted++;
-        if (result != TypingResult.Completed)
-            return;
+        TypingResult result = _session.Input(key.Key[0]);
+        string segments = ShowSegments(_pattern);
+        int currentIndex = _session.CurrentSegmentIndex;
+        string currentSegment = currentIndex < _pattern.SegmentCount ? _pattern.GetSegment(currentIndex) : "入力完了";
+        string hint = _pattern.Hint;
 
-        _completed++;
-        if (_completed == _questions.Length)
-            _session = null;
-        else
-            OpenQuestion();
+        string summary = result == TypingResult.Miss ? "ミス" : "受理";
+        if (_pattern.SegmentCount > previousCount)
+            summary = $"「{previousSegment}」を再分割";
+        else if (previousSegment == "ん" && currentIndex > previousIndex &&
+                 previousCandidate != "n" && _pattern.GetCandidate(previousIndex) == "n")
+            summary = $"「ん」を n で確定し、{key.Key} を次の単位に渡す";
+        else if (previousHint != hint)
+            summary = "候補を切り替え";
+        else if (result == TypingResult.Completed)
+            summary = "入力完了";
+        else if (currentIndex > previousIndex)
+            summary = "次の単位へ進む";
+
+        _steps.Insert(0, new Step(key.Key, summary, ShowChange(previousSegments, segments),
+            ShowChange(previousHint, hint), ShowChange(previousSegment, currentSegment)));
+        if (_steps.Count > 12)
+            _steps.RemoveAt(_steps.Count - 1);
     }
+
+    private static string ShowSegments(TypingPattern pattern) =>
+        string.Join(" ", Enumerable.Range(0, pattern.SegmentCount).Select(index => $"[{pattern.GetSegment(index)}]"));
+
+    private static string ShowChange(string before, string after) => before == after ? after : $"{before} → {after}";
 }

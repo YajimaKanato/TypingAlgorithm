@@ -152,6 +152,6 @@ dotnet run --project Console/Custom
 dotnet run --project Web/TypingAlgorithm.Web.csproj
 ```
 
-入力欄を選び、IME をオフにして入力します。日本語と架空言語は画面上部のボタンで切り替えられます。
+読みを入力して「確定」を押し、試し打ち欄で半角英数キーを押します。現在の入力単位と、キーごとの区切り・ヒントの変化を確認できます。たとえば「あんこ」を `anko`、「まっちゃ」を `mattilya` と打つと、入力単位をまたぐ処理と途中の再分割をそれぞれ試せます。
 
 GitHub Pages のプレビューは `feature/web-demo` ブランチから公開します。リポジトリの **Settings > Pages > Source** に **GitHub Actions** を指定し、Actions の **Web demo preview** が完了すると、[プレビュー](https://yajimakanato.github.io/TypingAlgorithm/) で遊べます。

@@ -20,6 +20,9 @@ namespace TypingAlgorithm
         /// <summary>分割数を取得するプロパティ</summary>
         public int SegmentCount => _destinationSeparated.Count;
 
+        /// <summary>指定した入力単位で選ばれている候補を取得する。</summary>
+        public string GetCandidate(int index) => _sourceCandidates[index];
+
         public TypingPattern(IConversionable conversionable,
             string destination,
             IDestinationSeparator destinationSeparator)

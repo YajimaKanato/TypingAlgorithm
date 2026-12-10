@@ -14,18 +14,34 @@ button, input { font: inherit; }
 button { cursor: pointer; }
 .modes { display: flex; border: 1px solid #c4cbb9; border-radius: .65rem; padding: .23rem; gap: .25rem; }
 .modes button { border: 0; background: transparent; color: inherit; padding: .45rem .75rem; border-radius: .45rem; }
-.modes button[aria-pressed="true"], .restart { background: #34482e; color: white; }
+.modes button[aria-pressed="true"] { background: #34482e; color: white; }
 .board { background: #fffcf4; border: 1px solid #d9dace; border-radius: 1rem; padding: clamp(1.15rem, 5vw, 2.75rem); box-shadow: 0 1rem 3rem #53613d13; }
-.meter { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .75rem; color: #56614e; font-size: .85rem; }
-progress { width: 100%; height: .6rem; accent-color: #547841; }
-.question { margin: clamp(2rem, 8vh, 4.5rem) 0 2rem; }
 h2 { font-size: clamp(1.8rem, 7vw, 3.7rem); line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
-.hint { font-family: ui-monospace, monospace; font-size: clamp(1.05rem, 4vw, 1.75rem); letter-spacing: .06em; color: #56614e; overflow-wrap: anywhere; }
-.hint span { color: #255e2c; background: #dcecd1; }
 label { display: block; margin-bottom: .4rem; font-size: .85rem; }
 input { width: 100%; color: inherit; background: #f6f3e9; border: 1px solid #a8afa0; border-radius: .5rem; padding: .75rem; }
 :focus-visible { outline: 2px solid #406e37; outline-offset: 3px; }
-.status { min-height: 1.5em; font-size: .9rem; margin: .65rem 0 0; }
 .miss { color: #a13423; }
-.restart { border: 0; border-radius: .5rem; padding: .7rem 1rem; }
 .loading { text-align: center; margin-top: 20vh; }
+.board + .board { margin-top: 1rem; }
+.section-title { font-size: 1.14rem; margin-bottom: 1rem; }
+.question-form { display: flex; gap: .55rem; }
+.question-form input { min-width: 0; }
+.primary, .reset, .examples button { border-radius: .45rem; padding: .5rem .75rem; }
+.primary { background: #34482e; color: white; border: 0; white-space: nowrap; }
+.examples { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .65rem; }
+.examples button, .reset { background: transparent; color: #34482e; border: 1px solid #bfc7b6; }
+.question { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; margin: 0 0 1.3rem; }
+.question h2 { font-size: clamp(1.85rem, 7vw, 3.4rem); }
+.segments { list-style: none; display: flex; flex-wrap: wrap; gap: .45rem; padding: 0; margin: 0; }
+.segments li { display: grid; justify-items: center; gap: .18rem; min-width: 3.15rem; background: #f3f0e6; padding: .38rem .56rem; border: 1px solid transparent; border-radius: .5rem; }
+.segments .current { border-color: #4b7139; background: #e9efdd; }
+.segments .done { color: #4b5a4a; }
+code { font: .95em ui-monospace, monospace; overflow-wrap: anywhere; }
+.details { display: flex; flex-wrap: wrap; gap: .6rem 1.1rem; padding: .9rem 0; margin: .55rem 0; }
+dt { font-size: .78rem; color: #56614e; }
+dd { margin-left: 0; overflow-wrap: anywhere; }
+.trace { list-style: none; padding: 0; margin: 0; }
+.trace li { display: grid; grid-template-columns: 2.4rem 1fr; gap: .7rem; border-top: 1px solid #d9dace; padding: .65rem 0; }
+.trace dl { display: flex; gap: .3rem .85rem; flex-wrap: wrap; margin: .25rem 0 0; }
+kbd { justify-self: start; align-self: start; padding: .15rem .4rem; border: 1px solid #bfc7b6; border-radius: .35rem; }
+.empty { color: #56614e; margin: 0; }

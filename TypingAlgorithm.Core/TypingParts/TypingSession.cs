@@ -14,6 +14,12 @@ namespace TypingAlgorithm
         /// <summary>現在指定している変換言語のインデックス</summary>
         protected int _currentSegmentIndex = 0;
 
+        /// <summary>現在の入力単位の位置。完了時は分割数と同じ値になる。</summary>
+        public int CurrentSegmentIndex => _currentSegmentIndex;
+
+        /// <summary>現在の入力単位で受理済みの文字列。</summary>
+        public string PendingInput => _pendingInput;
+
         public TypingSession(TypingPattern typingPattern, IConversionable conversionable)
         {
             _typingPattern = typingPattern
