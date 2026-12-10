@@ -83,11 +83,23 @@ Unity 6 を想定しています。Core・日本語版・架空言語版は `net
 
 Unity の **Window > Package Manager** で **Install package from git URL** を選び、必要な URL を追加します。
 
-| パッケージ | Git URL |
-| --- | --- |
-| Core | `https://github.com/YajimaKanato/TypingAlgorithm.git?path=/TypingAlgorithm.Core` |
-| Japanese | `https://github.com/YajimaKanato/TypingAlgorithm.git?path=/TypingAlgorithm.Japanese` |
-| Custom | `https://github.com/YajimaKanato/TypingAlgorithm.git?path=/TypingAlgorithm.Custom` |
+**Core**
+
+```text
+https://github.com/YajimaKanato/TypingAlgorithm.git?path=/TypingAlgorithm.Core
+```
+
+**Japanese**
+
+```text
+https://github.com/YajimaKanato/TypingAlgorithm.git?path=/TypingAlgorithm.Japanese
+```
+
+**Custom**
+
+```text
+https://github.com/YajimaKanato/TypingAlgorithm.git?path=/TypingAlgorithm.Custom
+```
 
 共通アルゴリズムだけ使う場合は Core を追加します。日本語版は Core と Japanese、架空言語版は Core と Custom を追加します。Git URL で取り込む場合は先に Core を追加してください。Unity はパッケージの依存関係から Git URL を取得できないため、利用する Unity プロジェクトに各 URL を登録します。[Unity の Git URL ガイド](https://docs.unity3d.com/es/current/Manual/upm-git.html)
 
