@@ -28,7 +28,8 @@ namespace TypingAlgorithm
                 ?? throw new ArgumentNullException(nameof(conversionable));
             _destination = destination
                 ?? throw new ArgumentNullException(nameof(destination));
-            ArgumentNullException.ThrowIfNull(destinationSeparator);
+            if (destinationSeparator == null)
+                throw new ArgumentNullException(nameof(destinationSeparator));
 
             // 変換先の言語を分割する
             _destinationSeparated = destinationSeparator.SeparateDestination(_destination);
