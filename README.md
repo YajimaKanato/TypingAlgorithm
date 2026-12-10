@@ -79,6 +79,20 @@ var session = new JapaneseTypingSession(pattern, dictionary);
 
 Unity 6 を想定しています。Core・日本語版・架空言語版は `netstandard2.1` 向けのライブラリです。ソースまたはビルド済みの DLL を取り込めます。[Unity マニュアルの .NET プロファイル](https://docs.unity3d.com/ja/current/Manual/dotnet-profile-support.html)
 
+### Package Manager から取り込む
+
+Unity の **Window > Package Manager** で **Install package from git URL** を選び、必要な URL を追加します。
+
+| パッケージ | Git URL |
+| --- | --- |
+| Core | `https://github.com/YajimaKanato/TypingAlgorithm.git?path=/TypingAlgorithm.Core` |
+| Japanese | `https://github.com/YajimaKanato/TypingAlgorithm.git?path=/TypingAlgorithm.Japanese` |
+| Custom | `https://github.com/YajimaKanato/TypingAlgorithm.git?path=/TypingAlgorithm.Custom` |
+
+共通アルゴリズムだけ使う場合は Core を追加します。日本語版は Core と Japanese、架空言語版は Core と Custom を追加します。Git URL で取り込む場合は先に Core を追加してください。Unity はパッケージの依存関係から Git URL を取得できないため、利用する Unity プロジェクトに各 URL を登録します。[Unity の Git URL ガイド](https://docs.unity3d.com/es/current/Manual/upm-git.html)
+
+取り込み後は、下記と同じように Unity 側の文字入力を `TypingSession.Input()` に渡します。
+
 ### ソースを取り込む
 
 1. Unity の `Assets/TypingAlgorithm/` に、`TypingAlgorithm.Core/` の C# ソースを置きます。日本語版を使うなら `TypingAlgorithm.Japanese/`、架空言語版なら `TypingAlgorithm.Custom/` の C# ソースも追加します。取り込む対象はライブラリの `.cs` ファイルです。

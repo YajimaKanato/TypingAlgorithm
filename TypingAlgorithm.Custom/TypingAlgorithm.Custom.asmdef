@@ -1,0 +1,6 @@
+{
+  "name": "TypingAlgorithm.Custom",
+  "references": [
+    "TypingAlgorithm.Core"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "TypingAlgorithm.Japanese",
+  "references": [
+    "TypingAlgorithm.Core"
+  ]
+}
