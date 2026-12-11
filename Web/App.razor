@@ -17,7 +17,7 @@
             <label for="reading">@(_custom ? "架空言語の文字列" : "問題の読み（ひらがな）")</label>
             <div class="question-form">
                 <input id="reading" @bind="_reading" @bind:event="oninput" maxlength="60"
-                       autocomplete="off" placeholder="@(_custom ? "αβ・γ" : "あんこ")" />
+                       autocomplete="off" placeholder="@(_custom ? "αβ・γ" : "あんぱん")" />
                 <button class="primary" type="submit">確定</button>
             </div>
         </form>
@@ -28,7 +28,7 @@
             }
             else
             {
-                <button type="button" @onclick='() => ChooseExample("あんこ")'>あんこ</button>
+                <button type="button" @onclick='() => ChooseExample("あんぱん")'>あんぱん</button>
                 <button type="button" @onclick='() => ChooseExample("まっちゃ")'>まっちゃ</button>
                 <button type="button" @onclick='() => ChooseExample("きゃく")'>きゃく</button>
             }
@@ -105,7 +105,7 @@
     private readonly IDestinationSeparator _japaneseSeparator = new JapaneseDestinationSeparator();
     private readonly IDestinationSeparator _customSeparator = new CustomLanguage.Separator();
     private readonly List<Step> _steps = [];
-    private string _reading = "あんこ";
+    private string _reading = "あんぱん";
     private string _activeReading = "";
     private string? _error;
     private TypingSession? _session;
@@ -128,7 +128,7 @@
             return;
 
         _custom = custom;
-        _reading = custom ? "αβ・γ" : "あんこ";
+        _reading = custom ? "αβ・γ" : "あんぱん";
         _session = null;
         _error = null;
     }
